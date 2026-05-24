@@ -1,0 +1,2 @@
+# Scale-specific entrypoint. Ultralytics resolves this to yolov8-bdd-baseline.yaml with scale s.
+
