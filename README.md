@@ -91,7 +91,7 @@ python3 scripts/train_uncertainty.py \
   --imgsz 640 \
   --batch 32 \
   --device 0 \
-  --name yolov8n_bdd_uncertainty
+  --name yolov8n_bdd_uncertainty \
   --pretrained yolov8n.pt
 ```
 
@@ -174,7 +174,8 @@ python3 scripts/train_baseline.py \
   --imgsz 640 \
   --batch 32 \
   --device 0 \
-  --name yolov8n_bdd_baseline
+  --name yolov8n_bdd_baseline \
+  --pretrained yolov8n.pt
 ```
 
 验证原始 YOLOv8：

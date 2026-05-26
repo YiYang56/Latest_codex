@@ -18,8 +18,12 @@ class UncertaintyDetectionValidator(DetectionValidator):
         self._unc_sums = {
             "aleatoric": 0.0,
             "aleatoric_conf": 0.0,
+            "aleatoric_min": float("inf"),
+            "aleatoric_max": float("-inf"),
             "epistemic": 0.0,
             "epistemic_conf": 0.0,
+            "epistemic_min": float("inf"),
+            "epistemic_max": float("-inf"),
             "conf": 0.0,
             "count": 0,
         }
@@ -50,10 +54,14 @@ class UncertaintyDetectionValidator(DetectionValidator):
             aleatoric = extra[:, 0].detach().float()
             self._unc_sums["aleatoric"] += float(aleatoric.sum().cpu())
             self._unc_sums["aleatoric_conf"] += float((aleatoric * conf).sum().cpu())
+            self._unc_sums["aleatoric_min"] = min(self._unc_sums["aleatoric_min"], float(aleatoric.min().cpu()))
+            self._unc_sums["aleatoric_max"] = max(self._unc_sums["aleatoric_max"], float(aleatoric.max().cpu()))
             if extra.shape[1] > 1:
                 epistemic = extra[:, 1].detach().float()
                 self._unc_sums["epistemic"] += float(epistemic.sum().cpu())
                 self._unc_sums["epistemic_conf"] += float((epistemic * conf).sum().cpu())
+                self._unc_sums["epistemic_min"] = min(self._unc_sums["epistemic_min"], float(epistemic.min().cpu()))
+                self._unc_sums["epistemic_max"] = max(self._unc_sums["epistemic_max"], float(epistemic.max().cpu()))
             self._unc_sums["conf"] += float(conf.sum().cpu())
             self._unc_sums["count"] += count
         super().update_metrics(preds, batch)
@@ -64,8 +72,12 @@ class UncertaintyDetectionValidator(DetectionValidator):
         conf_sum = max(float(self._unc_sums["conf"]), 1e-12)
         stats["uncertainty/aleatoric_mean"] = self._unc_sums["aleatoric"] / count
         stats["uncertainty/aleatoric_conf_weighted"] = self._unc_sums["aleatoric_conf"] / conf_sum
+        stats["uncertainty/aleatoric_min"] = self._unc_sums["aleatoric_min"] if self._unc_sums["count"] else 0.0
+        stats["uncertainty/aleatoric_max"] = self._unc_sums["aleatoric_max"] if self._unc_sums["count"] else 0.0
         stats["uncertainty/epistemic_mean"] = self._unc_sums["epistemic"] / count
         stats["uncertainty/epistemic_conf_weighted"] = self._unc_sums["epistemic_conf"] / conf_sum
+        stats["uncertainty/epistemic_min"] = self._unc_sums["epistemic_min"] if self._unc_sums["count"] else 0.0
+        stats["uncertainty/epistemic_max"] = self._unc_sums["epistemic_max"] if self._unc_sums["count"] else 0.0
         stats["uncertainty/detections"] = float(self._unc_sums["count"])
         return stats
 
@@ -75,12 +87,17 @@ class UncertaintyDetectionValidator(DetectionValidator):
         if count:
             conf_sum = max(float(self._unc_sums["conf"]), 1e-12)
             LOGGER.info(
-                "Uncertainty: aleatoric_mean=%.5f aleatoric_conf_weighted=%.5f "
-                "epistemic_mean=%.5f epistemic_conf_weighted=%.5f detections=%d"
+                "Uncertainty: aleatoric_mean=%.5f aleatoric_min=%.5f aleatoric_max=%.5f "
+                "aleatoric_conf_weighted=%.5f epistemic_mean=%.5f epistemic_min=%.5f "
+                "epistemic_max=%.5f epistemic_conf_weighted=%.5f detections=%d"
                 % (
                     self._unc_sums["aleatoric"] / count,
+                    self._unc_sums["aleatoric_min"],
+                    self._unc_sums["aleatoric_max"],
                     self._unc_sums["aleatoric_conf"] / conf_sum,
                     self._unc_sums["epistemic"] / count,
+                    self._unc_sums["epistemic_min"],
+                    self._unc_sums["epistemic_max"],
                     self._unc_sums["epistemic_conf"] / conf_sum,
                     count,
                 )
