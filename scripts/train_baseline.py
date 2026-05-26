@@ -19,6 +19,8 @@ from uncertainty_yolov8.cli_utils import (
     base_overrides,
     parse_key_value_overrides,
 )
+from uncertainty_yolov8.patches import patch_ultralytics
+from uncertainty_yolov8.trainer import BaselineUncertaintyTrainer
 
 
 def parse_args():
@@ -32,11 +34,12 @@ def parse_args():
 
 def main():
     args, extra = parse_args()
+    patch_ultralytics()
     overrides = {**base_overrides(args), "epochs": args.epochs, **extra}
     if args.pretrained is not None:
         overrides["pretrained"] = args.pretrained
     model = YOLO(args.model)
-    model.train(**overrides)
+    model.train(trainer=BaselineUncertaintyTrainer, **overrides)
 
 
 if __name__ == "__main__":

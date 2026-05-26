@@ -39,3 +39,16 @@ class UncertaintyDetectionTrainer(DetectionTrainer):
             _callbacks=self.callbacks,
         )
 
+
+class BaselineUncertaintyTrainer(DetectionTrainer):
+    """Baseline detection trainer that reuses the uncertainty validator."""
+
+    def get_validator(self):
+        self.loss_names = "box_loss", "cls_loss", "dfl_loss"
+        return UncertaintyDetectionValidator(
+            self.test_loader,
+            save_dir=self.save_dir,
+            args=copy(self.args),
+            _callbacks=self.callbacks,
+        )
+
