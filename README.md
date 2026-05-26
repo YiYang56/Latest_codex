@@ -84,20 +84,21 @@ python tests/smoke_uncertainty.py
 先用 nano 版本：
 
 ```bash
-python scripts/train_uncertainty.py \
+python3 scripts/train_uncertainty.py \
   --model configs/models/yolov8n-bdd-uncertainty.yaml \
   --data configs/data/bdd100k.yaml \
   --epochs 100 \
   --imgsz 640 \
-  --batch 16 \
+  --batch 32 \
   --device 0 \
   --name yolov8n_bdd_uncertainty
+  --pretrained yolov8n.pt
 ```
 
 可调 aleatoric 参数：
 
 ```bash
-python scripts/train_uncertainty.py \
+python3 scripts/train_uncertainty.py \
   --aleatoric-lambda 1.0 \
   --aleatoric-gamma 1.0 \
   --aleatoric-mode quality
@@ -106,7 +107,7 @@ python scripts/train_uncertainty.py \
 如需从官方 YOLOv8 权重迁移：
 
 ```bash
-python scripts/train_uncertainty.py \
+python3 scripts/train_uncertainty.py \
   --model configs/models/yolov8n-bdd-uncertainty.yaml \
   --pretrained yolov8n.pt
 ```
@@ -122,7 +123,7 @@ python scripts/train_uncertainty.py --epochs 50 cos_lr=True close_mosaic=10
 `T=1` 表示关闭 MC dropout，只输出 aleatoric：
 
 ```bash
-python scripts/val_uncertainty.py \
+python3 scripts/val_uncertainty.py \
   --model runs/yolov8n_bdd_uncertainty/weights/best.pt \
   --data configs/data/bdd100k.yaml \
   --split val \
@@ -132,7 +133,7 @@ python scripts/val_uncertainty.py \
 开启 epistemic：
 
 ```bash
-python scripts/val_uncertainty.py \
+python3 scripts/val_uncertainty.py \
   --model runs/yolov8n_bdd_uncertainty/weights/best.pt \
   --data configs/data/bdd100k.yaml \
   --split val \
@@ -151,7 +152,7 @@ python scripts/val_uncertainty.py \
 ## 推理
 
 ```bash
-python scripts/predict_uncertainty.py \
+python3 scripts/predict_uncertainty.py \
   --model runs/yolov8n_bdd_uncertainty/weights/best.pt \
   --source BDD/bdd100k_yolo/images/val \
   --mc-samples 8 \
@@ -166,12 +167,12 @@ python scripts/predict_uncertainty.py \
 训练原始 YOLOv8：
 
 ```bash
-python scripts/train_baseline.py \
+python3 scripts/train_baseline.py \
   --model configs/models/yolov8n-bdd-baseline.yaml \
   --data configs/data/bdd100k.yaml \
   --epochs 100 \
   --imgsz 640 \
-  --batch 16 \
+  --batch 32 \
   --device 0 \
   --name yolov8n_bdd_baseline
 ```
@@ -179,7 +180,7 @@ python scripts/train_baseline.py \
 验证原始 YOLOv8：
 
 ```bash
-python scripts/val_baseline.py \
+python3 scripts/val_baseline.py \
   --model runs/yolov8n_bdd_baseline/weights/best.pt \
   --data configs/data/bdd100k.yaml \
   --split val
