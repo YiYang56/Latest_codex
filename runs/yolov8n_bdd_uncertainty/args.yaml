@@ -13,9 +13,9 @@ cache: false
 device: '0'
 workers: 8
 project: /home/gaoyiyang/Downloads/Latest_codex/runs
-name: yolov8n_bdd_uncertainty
+name: yolov8n_bdd_uncertainty-4
 exist_ok: false
-pretrained: true
+pretrained: yolov8n.pt
 optimizer: auto
 verbose: true
 seed: 0
@@ -107,4 +107,4 @@ auto_augment: randaugment
 erasing: 0.4
 cfg: null
 tracker: botsort.yaml
-save_dir: /home/gaoyiyang/Downloads/Latest_codex/runs/yolov8n_bdd_uncertainty
+save_dir: /home/gaoyiyang/Downloads/Latest_codex/runs/yolov8n_bdd_uncertainty-4

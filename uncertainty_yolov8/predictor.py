@@ -6,14 +6,16 @@ import torch
 
 from ultralytics.engine.results import Results
 from ultralytics.models.yolo.detect.predict import DetectionPredictor
-from ultralytics.utils import nms, ops
+from ultralytics.utils import ops
+
+from .nms import uncertainty_non_max_suppression
 
 
 class UncertaintyDetectionPredictor(DetectionPredictor):
     """Detection predictor that attaches uncertainty tensors to Results."""
 
     def postprocess(self, preds, img, orig_imgs, **kwargs):
-        preds = nms.non_max_suppression(
+        preds = uncertainty_non_max_suppression(
             preds,
             self.args.conf,
             self.args.iou,
@@ -42,4 +44,3 @@ class UncertaintyDetectionPredictor(DetectionPredictor):
         result.uncertainty = uncertainty
         result.box_uncertainty = extra
         return result
-

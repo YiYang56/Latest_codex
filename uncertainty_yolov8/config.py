@@ -16,12 +16,19 @@ class UncertaintyConfig:
     aleatoric_gamma: float = 1.0
     aleatoric_mode: str = "quality"
     append_uncertainty: bool = True
+    uncertainty_nms: bool = True
     mc_samples: int = 1
     mc_dropout_p: float = 0.10
     normalize_epistemic: bool = True
 
 
 _CONFIG = UncertaintyConfig()
+
+
+def _as_bool(value: Any) -> bool:
+    if isinstance(value, str):
+        return value.lower() in {"1", "true", "yes", "y", "on"}
+    return bool(value)
 
 
 def get_uncertainty_config() -> UncertaintyConfig:
@@ -46,6 +53,7 @@ def set_uncertainty_config(**kwargs: Any) -> UncertaintyConfig:
             clean["aleatoric_gamma"] = float(clean["aleatoric_gamma"])
         if "aleatoric_mode" in clean:
             clean["aleatoric_mode"] = str(clean["aleatoric_mode"])
+        if "uncertainty_nms" in clean:
+            clean["uncertainty_nms"] = _as_bool(clean["uncertainty_nms"])
         _CONFIG = replace(_CONFIG, **clean)
     return _CONFIG
-

@@ -57,6 +57,17 @@ def add_common_yolo_args(parser: argparse.ArgumentParser, *, default_model: Path
     parser.add_argument("--exist-ok", action="store_true")
 
 
+def add_uncertainty_nms_arg(parser: argparse.ArgumentParser) -> None:
+    """Add the uncertainty-aware NMS mode switch."""
+
+    parser.add_argument(
+        "--nms-mode",
+        choices=["uncertainty", "original"],
+        default="uncertainty",
+        help="Use score*exp(-lambda*uncertainty) NMS scoring or original Ultralytics NMS scoring.",
+    )
+
+
 def base_overrides(args: argparse.Namespace) -> dict[str, Any]:
     """Build a dict accepted by Ultralytics' strict config parser."""
 

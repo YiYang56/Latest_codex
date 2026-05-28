@@ -14,7 +14,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from uncertainty_yolov8 import patch_ultralytics, set_uncertainty_config
-from uncertainty_yolov8.cli_utils import DEFAULT_MODEL_N, add_common_yolo_args, base_overrides, parse_key_value_overrides
+from uncertainty_yolov8.cli_utils import (
+    DEFAULT_MODEL_N,
+    add_common_yolo_args,
+    add_uncertainty_nms_arg,
+    base_overrides,
+    parse_key_value_overrides,
+)
 from uncertainty_yolov8.trainer import UncertaintyDetectionTrainer
 
 
@@ -27,6 +33,7 @@ def parse_args():
     parser.add_argument("--aleatoric-gamma", type=float, default=1.0)
     parser.add_argument("--aleatoric-mode", choices=["quality", "localization"], default="quality")
     parser.add_argument("--disable-aleatoric-assigner", action="store_true")
+    add_uncertainty_nms_arg(parser)
     args, unknown = parser.parse_known_args()
     return args, parse_key_value_overrides(unknown)
 
@@ -39,6 +46,7 @@ def main():
         aleatoric_lambda=args.aleatoric_lambda,
         aleatoric_gamma=args.aleatoric_gamma,
         aleatoric_mode=args.aleatoric_mode,
+        uncertainty_nms=args.nms_mode == "uncertainty",
         mc_samples=1,
     )
     overrides = {**base_overrides(args), "epochs": args.epochs, **extra}

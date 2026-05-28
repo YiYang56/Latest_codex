@@ -7,7 +7,9 @@ from typing import Any
 import torch
 
 from ultralytics.models.yolo.detect.val import DetectionValidator
-from ultralytics.utils import LOGGER, nms
+from ultralytics.utils import LOGGER
+
+from .nms import uncertainty_non_max_suppression
 
 
 class UncertaintyDetectionValidator(DetectionValidator):
@@ -29,7 +31,7 @@ class UncertaintyDetectionValidator(DetectionValidator):
         }
 
     def postprocess(self, preds: torch.Tensor) -> list[dict[str, torch.Tensor]]:
-        outputs = nms.non_max_suppression(
+        outputs = uncertainty_non_max_suppression(
             preds,
             self.args.conf,
             self.args.iou,
@@ -104,4 +106,3 @@ class UncertaintyDetectionValidator(DetectionValidator):
             )
         else:
             LOGGER.info("Uncertainty: no detections above the validation confidence threshold.")
-

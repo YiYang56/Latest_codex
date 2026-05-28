@@ -92,7 +92,8 @@ python3 scripts/train_uncertainty.py \
   --batch 32 \
   --device 0 \
   --name yolov8n_bdd_uncertainty \
-  --pretrained yolov8n.pt
+  --pretrained yolov8n.pt \
+  --nms-mode uncertainty
 ```
 
 可调 aleatoric 参数：
@@ -175,7 +176,8 @@ python3 scripts/train_baseline.py \
   --batch 32 \
   --device 0 \
   --name yolov8n_bdd_baseline \
-  --pretrained yolov8n.pt
+  --pretrained yolov8n.pt \
+  --nms-mode uncertainty
 ```
 
 验证原始 YOLOv8：
