@@ -14,7 +14,7 @@ from .metrics import aleatoric_quality
 class UncertaintyTaskAlignedAssigner(TaskAlignedAssigner):
     """TaskAlignedAssigner with an optional DFL aleatoric quality term.
 
-    Base YOLOv8 uses:
+    Base YOLO detection uses:
         align = cls_score ** alpha * IoU ** beta
 
     This extension computes uncertainty u from DFL variance and converts it to
@@ -121,4 +121,3 @@ class UncertaintyTaskAlignedAssigner(TaskAlignedAssigner):
             align_metric = bbox_scores.pow(self.alpha) * overlaps.pow(self.beta)
             self.last_stats = {}
         return align_metric, overlaps
-

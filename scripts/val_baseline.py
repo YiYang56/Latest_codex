@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Validate/test the unmodified Ultralytics YOLOv8 baseline on BDD."""
+"""Validate/test the unmodified Ultralytics YOLO11 baseline on BDD."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""YOLOv8 uncertainty extension for BDD bounding-box experiments."""
+"""YOLO uncertainty extension for BDD bounding-box experiments."""
 
 from .config import UncertaintyConfig, get_uncertainty_config, set_uncertainty_config
 from .patches import patch_ultralytics
@@ -16,4 +16,3 @@ __all__ = [
     "patch_ultralytics",
     "set_uncertainty_config",
 ]
-

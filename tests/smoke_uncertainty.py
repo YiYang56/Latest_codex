@@ -1,4 +1,4 @@
-"""Smoke test for the uncertainty-aware YOLOv8 components."""
+"""Smoke test for the uncertainty-aware YOLO11 components."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import torch
 
+from ultralytics.nn.tasks import DetectionModel
 from ultralytics.utils import DEFAULT_CFG
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,12 +22,17 @@ from uncertainty_yolov8.trainer import UncertaintyDetectionModel
 from uncertainty_yolov8.validator import UncertaintyDetectionValidator
 
 
-MODEL_CFG = ROOT / "configs/models/yolov8n-bdd-uncertainty.yaml"
+MODEL_CFG = ROOT / "configs/models/yolo11n-bdd-uncertainty.yaml"
+BASELINE_MODEL_CFG = ROOT / "configs/models/yolo11n-bdd-baseline.yaml"
 
 
 def main() -> None:
     patch_ultralytics()
     set_uncertainty_config(mc_samples=1, mc_dropout_p=0.1)
+
+    for scale in "nsmlx":
+        assert (ROOT / f"configs/models/yolo11{scale}-bdd-uncertainty.yaml").exists()
+        assert (ROOT / f"configs/models/yolo11{scale}-bdd-baseline.yaml").exists()
 
     model = UncertaintyDetectionModel(str(MODEL_CFG), nc=10, ch=3, verbose=False)
     model.names = {i: str(i) for i in range(10)}
@@ -52,6 +58,14 @@ def main() -> None:
     original_nms_out = uncertainty_non_max_suppression(toy, conf_thres=0.001, iou_thres=0.7, nc=1)
     assert torch.allclose(original_nms_out[0][:, 4], torch.tensor([0.8, 0.5]))
     set_uncertainty_config(uncertainty_nms=True)
+
+    set_uncertainty_config(append_uncertainty=False, uncertainty_nms=False)
+    baseline = DetectionModel(str(BASELINE_MODEL_CFG), nc=10, ch=3, verbose=False)
+    baseline.eval()
+    with torch.no_grad():
+        baseline_pred, _ = baseline(img)
+    assert baseline_pred.shape[1] == 4 + 10, baseline_pred.shape
+    set_uncertainty_config(append_uncertainty=True, uncertainty_nms=True)
 
     model.train()
     batch = {

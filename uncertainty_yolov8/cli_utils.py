@@ -9,8 +9,8 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA = ROOT / "configs/data/bdd100k.yaml"
-DEFAULT_MODEL_N = ROOT / "configs/models/yolov8n-bdd-uncertainty.yaml"
-DEFAULT_BASELINE_MODEL_N = ROOT / "configs/models/yolov8n-bdd-baseline.yaml"
+DEFAULT_MODEL_N = ROOT / "configs/models/yolo11n-bdd-uncertainty.yaml"
+DEFAULT_BASELINE_MODEL_N = ROOT / "configs/models/yolo11n-bdd-baseline.yaml"
 
 
 def yaml_value(value: str) -> Any:

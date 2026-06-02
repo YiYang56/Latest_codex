@@ -1,0 +1,2 @@
+# Scale-specific entrypoint. Ultralytics resolves this to yolo11-bdd-uncertainty.yaml with scale x.
+

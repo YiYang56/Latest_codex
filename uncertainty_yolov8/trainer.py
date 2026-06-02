@@ -1,4 +1,4 @@
-"""Custom YOLOv8 trainer/model wiring for uncertainty-aware training."""
+"""Custom YOLO trainer/model wiring for uncertainty-aware training."""
 
 from __future__ import annotations
 
@@ -51,4 +51,3 @@ class BaselineUncertaintyTrainer(DetectionTrainer):
             args=copy(self.args),
             _callbacks=self.callbacks,
         )
-

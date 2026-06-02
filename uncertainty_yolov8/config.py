@@ -1,4 +1,4 @@
-"""Runtime configuration for the YOLOv8 uncertainty extension."""
+"""Runtime configuration for the YOLO uncertainty extension."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Train YOLOv8 on BDD with aleatoric task-aligned assignment."""
+"""Train YOLO11 on BDD with aleatoric task-aligned assignment."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     add_common_yolo_args(parser, default_model=DEFAULT_MODEL_N)
     parser.add_argument("--epochs", type=int, default=100)
-    parser.add_argument("--pretrained", default=None, help="Optional pretrained .pt path, e.g. yolov8n.pt.")
+    parser.add_argument("--pretrained", default=None, help="Optional pretrained .pt path, e.g. yolo11n.pt.")
     parser.add_argument("--aleatoric-lambda", type=float, default=1.0)
     parser.add_argument("--aleatoric-gamma", type=float, default=1.0)
     parser.add_argument("--aleatoric-mode", choices=["quality", "localization"], default="quality")

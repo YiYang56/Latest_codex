@@ -1,4 +1,4 @@
-"""YOLOv8 detection loss with aleatoric assignment weighting."""
+"""YOLO detection loss with aleatoric assignment weighting."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class UncertaintyDetectionLoss(v8DetectionLoss):
         return dist2bbox(pred_dist, anchor_points, xywh=False)
 
     def get_assigned_targets_and_loss(self, preds: dict[str, torch.Tensor], batch: dict[str, Any]) -> tuple:
-        """Calculate assigned targets and standard YOLOv8 detection losses."""
+        """Calculate assigned targets and standard YOLO detection losses."""
 
         loss = torch.zeros(3, device=self.device)
         pred_distri, pred_scores = (

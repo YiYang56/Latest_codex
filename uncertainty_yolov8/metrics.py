@@ -23,7 +23,7 @@ def _as_side_bin_anchor_logits(pred_dist: torch.Tensor, reg_max: int) -> torch.T
 def dfl_side_variance(pred_dist: torch.Tensor, reg_max: int, eps: float = 1e-9) -> torch.Tensor:
     """Compute normalized DFL variance for each l/t/r/b side.
 
-    YOLOv8 represents each box side as a categorical distribution over bins
+    YOLO detection heads represent each box side as a categorical distribution over bins
     0..reg_max-1. The maximum possible variance on that bounded support is
     ((reg_max - 1) ** 2) / 4, so the returned value is in [0, 1].
 
@@ -75,4 +75,3 @@ def normalized_box_epistemic_variance(
         scale = boxes.new_tensor([w, h, w, h]).view(1, 1, 4, 1).clamp_min_(1.0)
         boxes = boxes / scale
     return boxes.var(dim=0, unbiased=False).mean(dim=1).clamp_min_(0.0).to(dtype=pred_stack.dtype)
-

@@ -1,4 +1,4 @@
-model: /home/gaoyiyang/Downloads/Latest_codex/configs/models/yolov8n-bdd-uncertainty.yaml
+model: /home/gaoyiyang/Downloads/Latest_codex/configs/models/yolo11n-bdd-uncertainty.yaml
 data: /home/gaoyiyang/Downloads/Latest_codex/configs/data/bdd100k.yaml
 imgsz: 64
 batch: 1
@@ -10,4 +10,3 @@ aleatoric_gamma: 1.0
 aleatoric_mode: quality
 mc_samples: 1
 mc_dropout_p: 0.1
-

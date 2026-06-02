@@ -1,16 +1,16 @@
-# BDD YOLOv8 Uncertainty
+# BDD YOLO11 Uncertainty
 
-本项目基于已安装的 `ultralytics==8.4.42`，面向 BDD detection 数据集，为 YOLOv8 bounding box 预测加入：
+本项目基于已安装的 `ultralytics==8.4.42`，面向 BDD detection 数据集，为 YOLO11 bounding box 预测加入：
 
-- Aleatoric uncertainty：来自 YOLOv8 DFL/`reg_max=16` 离散分布的离散程度。
+- Aleatoric uncertainty：来自 YOLO11 DFL/`reg_max=16` 离散分布的离散程度。
 - Epistemic uncertainty：测试/推理阶段的 head-only Monte Carlo dropout。
-- Baseline 对照：保留原始 YOLOv8 训练/验证脚本与同一份 BDD 配置。
+- Baseline 对照：保留原始 YOLO11 训练/验证脚本与同一份 BDD 配置。
 
 代码不修改全局 `site-packages`，而是在项目入口动态 patch Ultralytics。
 
 ## 核心设计
 
-YOLOv8 对每个 box side 预测一个长度为 `reg_max=16` 的离散分布。对每个 side：
+YOLO11 detection head 对每个 box side 预测一个长度为 `reg_max=16` 的离散分布。对每个 side：
 
 ```text
 p(k) = softmax(logits_k)
@@ -53,21 +53,23 @@ BDD 数据：
 
 - [configs/data/bdd100k.yaml](/home/gaoyiyang/Downloads/Latest_codex/configs/data/bdd100k.yaml)
 
-Uncertainty YOLOv8:
+Uncertainty YOLO11:
 
-- `configs/models/yolov8n-bdd-uncertainty.yaml`
-- `configs/models/yolov8s-bdd-uncertainty.yaml`
-- `configs/models/yolov8m-bdd-uncertainty.yaml`
-- `configs/models/yolov8l-bdd-uncertainty.yaml`
-- `configs/models/yolov8x-bdd-uncertainty.yaml`
+- `configs/models/yolo11n-bdd-uncertainty.yaml`
+- `configs/models/yolo11s-bdd-uncertainty.yaml`
+- `configs/models/yolo11m-bdd-uncertainty.yaml`
+- `configs/models/yolo11l-bdd-uncertainty.yaml`
+- `configs/models/yolo11x-bdd-uncertainty.yaml`
 
-Baseline YOLOv8:
+Baseline YOLO11:
 
-- `configs/models/yolov8n-bdd-baseline.yaml`
-- `configs/models/yolov8s-bdd-baseline.yaml`
-- `configs/models/yolov8m-bdd-baseline.yaml`
-- `configs/models/yolov8l-bdd-baseline.yaml`
-- `configs/models/yolov8x-bdd-baseline.yaml`
+- `configs/models/yolo11n-bdd-baseline.yaml`
+- `configs/models/yolo11s-bdd-baseline.yaml`
+- `configs/models/yolo11m-bdd-baseline.yaml`
+- `configs/models/yolo11l-bdd-baseline.yaml`
+- `configs/models/yolo11x-bdd-baseline.yaml`
+
+旧的 `yolov8*-bdd-*.yaml` 配置仍保留，显式指定时可以继续用于对照或回滚实验。
 
 ## Smoke Test
 
@@ -85,14 +87,14 @@ python tests/smoke_uncertainty.py
 
 ```bash
 python3 scripts/train_uncertainty.py \
-  --model configs/models/yolov8n-bdd-uncertainty.yaml \
+  --model configs/models/yolo11n-bdd-uncertainty.yaml \
   --data configs/data/bdd100k.yaml \
   --epochs 100 \
   --imgsz 640 \
   --batch 32 \
   --device 0 \
-  --name yolov8n_bdd_uncertainty \
-  --pretrained yolov8n.pt \
+  --name yolo11n_bdd_uncertainty \
+  --pretrained yolo11n.pt \
   --nms-mode uncertainty
 ```
 
@@ -105,12 +107,12 @@ python3 scripts/train_uncertainty.py \
   --aleatoric-mode quality
 ```
 
-如需从官方 YOLOv8 权重迁移：
+如需从官方 YOLO11 权重迁移：
 
 ```bash
 python3 scripts/train_uncertainty.py \
-  --model configs/models/yolov8n-bdd-uncertainty.yaml \
-  --pretrained yolov8n.pt
+  --model configs/models/yolo11n-bdd-uncertainty.yaml \
+  --pretrained yolo11n.pt
 ```
 
 额外 Ultralytics 参数可以继续用 `key=value` 形式追加，例如：
@@ -125,7 +127,7 @@ python scripts/train_uncertainty.py --epochs 50 cos_lr=True close_mosaic=10
 
 ```bash
 python3 scripts/val_uncertainty.py \
-  --model runs/yolov8n_bdd_uncertainty/weights/best.pt \
+  --model runs/yolo11n_bdd_uncertainty/weights/best.pt \
   --data configs/data/bdd100k.yaml \
   --split val \
   --mc-samples 1
@@ -135,7 +137,7 @@ python3 scripts/val_uncertainty.py \
 
 ```bash
 python3 scripts/val_uncertainty.py \
-  --model runs/yolov8n_bdd_uncertainty/weights/best.pt \
+  --model runs/yolo11n_bdd_uncertainty/weights/best.pt \
   --data configs/data/bdd100k.yaml \
   --split val \
   --mc-samples 8 \
@@ -154,7 +156,7 @@ python3 scripts/val_uncertainty.py \
 
 ```bash
 python3 scripts/predict_uncertainty.py \
-  --model runs/yolov8n_bdd_uncertainty/weights/best.pt \
+  --model runs/yolo11n_bdd_uncertainty/weights/best.pt \
   --source BDD/bdd100k_yolo/images/val \
   --mc-samples 8 \
   --mc-dropout-p 0.10 \
@@ -165,29 +167,27 @@ python3 scripts/predict_uncertainty.py \
 
 ## Baseline 对照
 
-训练原始 YOLOv8：
+训练原始 YOLO11：
 
 ```bash
 python3 scripts/train_baseline.py \
-  --model configs/models/yolov8n-bdd-baseline.yaml \
+  --model configs/models/yolo11n-bdd-baseline.yaml \
   --data configs/data/bdd100k.yaml \
   --epochs 100 \
   --imgsz 640 \
   --batch 32 \
   --device 0 \
-  --name yolov8n_bdd_baseline \
-  --pretrained yolov8n.pt \
-  --nms-mode uncertainty
+  --name yolo11n_bdd_baseline \
+  --pretrained yolo11n.pt
 ```
 
-验证原始 YOLOv8：
+验证原始 YOLO11：
 
 ```bash
 python3 scripts/val_baseline.py \
-  --model runs/yolov8n_bdd_baseline/weights/best.pt \
+  --model runs/yolo11n_bdd_baseline/weights/best.pt \
   --data configs/data/bdd100k.yaml \
   --split val
 ```
 
 建议比较同一训练设置下的 `mAP50-95(B)`、`mAP50(B)`、P/R，以及 uncertainty 版本额外输出的定位不确定性指标。
-

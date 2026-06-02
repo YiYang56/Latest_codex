@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Validate/test YOLOv8 with aleatoric and optional MC-dropout epistemic metrics."""
+"""Validate/test YOLO11 with aleatoric and optional MC-dropout epistemic metrics."""
 
 from __future__ import annotations
 
