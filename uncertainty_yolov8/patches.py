@@ -12,7 +12,7 @@ from ultralytics.nn.autobackend import AutoBackend
 from ultralytics.nn.modules.head import Detect
 
 from .config import get_uncertainty_config
-from .metrics import dfl_aleatoric_uncertainty, normalized_box_epistemic_variance
+from .metrics import dfl_side_variance, normalized_box_epistemic_variance
 
 
 def iter_detect_heads(model: torch.nn.Module):
@@ -129,8 +129,8 @@ def patch_ultralytics() -> None:
                 and self.reg_max > 1
                 and not bool(getattr(self, "export", False))
             ):
-                aleatoric = dfl_aleatoric_uncertainty(x["boxes"], self.reg_max).to(dtype=y.dtype)
-                y = torch.cat((y, aleatoric.unsqueeze(1)), dim=1)
+                aleatoric = dfl_side_variance(x["boxes"], self.reg_max).to(dtype=y.dtype)
+                y = torch.cat((y, aleatoric), dim=1)
             return y
 
         Detect.forward_head = forward_head

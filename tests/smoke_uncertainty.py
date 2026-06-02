@@ -43,15 +43,22 @@ def main() -> None:
     with torch.no_grad():
         pred, raw = model(img)
     assert pred.ndim == 3, pred.shape
-    assert pred.shape[1] == 4 + 10 + 1, pred.shape
+    assert pred.shape[1] == 4 + 10 + 4, pred.shape
     assert raw["boxes"].shape[1] == 64
 
     mc_pred = mc_model_forward(model, img, samples=2, dropout_p=0.1, normalize_epistemic=True)
-    assert mc_pred.shape[1] == 4 + 10 + 2, mc_pred.shape
+    assert mc_pred.shape[1] == 4 + 10 + 4 + 1, mc_pred.shape
     assert torch.isfinite(mc_pred).all()
 
     set_uncertainty_config(aleatoric_lambda=2.0, uncertainty_nms=True)
-    toy = torch.tensor([[[10.0, 30.0], [10.0, 30.0], [4.0, 4.0], [4.0, 4.0], [0.8, 0.5], [1.0, 0.0]]])
+    # 4 bbox + 1 cls + 4 aleatoric side channels = 9 total
+    toy = torch.tensor([
+        [
+            [10.0, 30.0], [10.0, 30.0], [4.0, 4.0], [4.0, 4.0],  # bbox
+            [0.8, 0.5],                                             # cls
+            [1.0, 0.0], [1.0, 0.0], [1.0, 0.0], [1.0, 0.0],       # 4 aleatoric sides
+        ]
+    ])
     nms_out = uncertainty_non_max_suppression(toy, conf_thres=0.001, iou_thres=0.7, nc=1)
     assert torch.allclose(nms_out[0][:, 4], torch.tensor([0.5, 0.8 * torch.exp(torch.tensor(-2.0))]))
     set_uncertainty_config(uncertainty_nms=False)
@@ -79,7 +86,7 @@ def main() -> None:
     assert items.shape == (3,), items
     assert torch.isfinite(loss).all(), loss
 
-    validator = UncertaintyDetectionValidator(args=SimpleNamespace(task="detect", conf=0.001, iou=0.7, max_det=20))
+    validator = UncertaintyDetectionValidator(args=SimpleNamespace(task="detect", conf=0.001, iou=0.7, max_det=20, single_cls=False, agnostic_nms=False))
     validator.nc = 10
     validator.end2end = False
     outputs = validator.postprocess(pred)

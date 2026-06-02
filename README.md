@@ -16,9 +16,11 @@ YOLO11 detection head 对每个 box side 预测一个长度为 `reg_max=16` 的�
 p(k) = softmax(logits_k)
 mu = sum_k p(k) * k
 var = sum_k p(k) * (k - mu)^2
-u_side = var / (((reg_max - 1)^2) / 4)
-u_box = mean(u_left, u_top, u_right, u_bottom)
+u_side = var / (((reg_max - 1)^2) / 4)    # 归一化到 [0, 1]
 ```
+
+推理时，模型输出 4 个 per-side aleatoric 通道（left / top / right / bottom），而非单个均值。
+整体 `u_box = mean(u_left, u_top, u_right, u_bottom)` 仍用于 NMS quality 加权和 assigner。
 
 其中 `u_box` 被限制在 `[0, 1]`。Task-Aligned Assigner 原始评分是：
 
@@ -144,13 +146,39 @@ python3 scripts/val_uncertainty.py \
   --mc-dropout-p 0.10
 ```
 
-验证输出会额外包含：
+验证输出会额外包含以下指标：
 
-- `uncertainty/aleatoric_mean`
-- `uncertainty/aleatoric_conf_weighted`
-- `uncertainty/epistemic_mean`
-- `uncertainty/epistemic_conf_weighted`
+**整体 aleatoric（4 side 均值）：**
+
+- `uncertainty/aleatoric_mean` / `aleatoric_max` / `aleatoric_conf_weighted`
+
+**Per-coordinate aleatoric（4 个 DFL side 分别统计）：**
+
+- `uncertainty/aleatoric_left_mean` / `aleatoric_left_max`
+- `uncertainty/aleatoric_top_mean` / `aleatoric_top_max`
+- `uncertainty/aleatoric_right_mean` / `aleatoric_right_max`
+- `uncertainty/aleatoric_bottom_mean` / `aleatoric_bottom_max`
+
+**Per-direction aleatoric（水平 = left+right → cx/width；垂直 = top+bottom → cy/height）：**
+
+- `uncertainty/aleatoric_horiz_mean` / `aleatoric_horiz_max`
+- `uncertainty/aleatoric_vert_mean` / `aleatoric_vert_max`
+
+**Epistemic（MC dropout，T>1 时有效）：**
+
+- `uncertainty/epistemic_mean` / `epistemic_max` / `epistemic_conf_weighted`
+
+**其他：**
+
 - `uncertainty/detections`
+
+日志示例：
+
+```text
+Uncertainty: aleatoric_mean=0.26389 aleatoric_max=0.79455 aleatoric_conf_weighted=0.25734 epistemic_mean=0.00000 epistemic_max=-inf epistemic_conf_weighted=0.00000 detections=1102
+  Per-coordinate aleatoric:  left(mean=0.24666, max=0.85105)  top(mean=0.27731, max=0.85556)  right(mean=0.25113, max=0.81627)  bottom(mean=0.28046, max=0.82969)
+  Per-direction aleatoric:  horizontal/cx+w(mean=0.24889, max=0.82103)  vertical/cy+h(mean=0.27888, max=0.84263)
+```
 
 ## 推理
 

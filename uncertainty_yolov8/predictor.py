@@ -37,10 +37,11 @@ class UncertaintyDetectionPredictor(DetectionPredictor):
         result = Results(orig_img, path=img_path, names=self.model.names, boxes=pred[:, :6])
         extra = pred[:, 6:].detach().cpu() if pred.shape[1] > 6 else torch.zeros((pred.shape[0], 0))
         uncertainty = {}
-        if extra.shape[1] > 0:
-            uncertainty["aleatoric"] = extra[:, 0]
-        if extra.shape[1] > 1:
-            uncertainty["epistemic"] = extra[:, 1]
+        if extra.shape[1] >= 4:
+            uncertainty["aleatoric"] = extra[:, :4].mean(dim=1)
+            uncertainty["aleatoric_sides"] = extra[:, :4]  # (N, 4): l/t/r/b
+        if extra.shape[1] > 4:
+            uncertainty["epistemic"] = extra[:, 4]
         result.uncertainty = uncertainty
         result.box_uncertainty = extra
         return result

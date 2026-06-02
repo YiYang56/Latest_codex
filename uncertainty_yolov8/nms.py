@@ -21,11 +21,11 @@ def uncertainty_weighted_prediction(prediction: torch.Tensor, nc: int = 0) -> to
 
     nc = int(nc) or (prediction.shape[1] - 4)
     extra = prediction.shape[1] - nc - 4
-    if nc <= 0 or extra <= 0:
+    if nc <= 0 or extra < 4:
         return prediction
 
     mi = 4 + nc
-    uncertainty = prediction[:, mi : mi + 1, :]
+    uncertainty = prediction[:, mi : mi + 4, :].mean(dim=1, keepdim=True)
     quality = aleatoric_quality(uncertainty.to(prediction.dtype), cfg.aleatoric_lambda, gamma=1.0)
 
     weighted = prediction.clone()
